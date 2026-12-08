@@ -101,6 +101,8 @@ test("the glossary panel, on a step of each level", async ({
   page,
   request,
 }, testInfo) => {
+  // One page per level of every topic with a path: grows with each topic.
+  test.setTimeout(180_000);
   const problems: string[] = [];
   for (const { topic, levels } of await readyTopics(request)) {
     for (const level of levels) {
