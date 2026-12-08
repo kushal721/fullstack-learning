@@ -4,6 +4,7 @@ import { backendPath } from "./backend/path.js";
 import { howTheWebWorksPath } from "./how-the-web-works/path.js";
 import { cssPath } from "./css/path.js";
 import { databasesPath } from "./databases/path.js";
+import { deploymentPath } from "./deployment/path.js";
 import { gitPath } from "./git/path.js";
 import { htmlPath } from "./html/path.js";
 import { httpPath } from "./http/path.js";
@@ -28,4 +29,5 @@ export const topicPaths: TopicPath[] = [
   authenticationPath,
   securityPath,
   testingPath,
+  deploymentPath,
 ];
