@@ -26,6 +26,7 @@ const PLANNED: [
   ["authentication", 6, 11, 16],
   ["security", 6, 11, 16],
   ["testing", 5, 9, 13],
+  ["deployment", 5, 9, 14],
 ];
 
 describe.each(PLANNED)(
@@ -312,6 +313,25 @@ const TESTING_MODULES: [id: string, number: number][] = [
 describe.each(TESTING_MODULES)("the Testing %s module", (id, number) => {
   it(`is step ${number}, in parts that cover all its blocks, with objectives`, () =>
     checkModule("testing", id, number));
+});
+
+const DEPLOYMENT_MODULES: [id: string, number: number][] = [
+  ["what-production-means", 1],
+  ["building-for-production", 2],
+  ["environment-settings", 3],
+  ["hosting-and-domains", 4],
+  ["containers", 6],
+  ["images", 7],
+  ["ci-cd", 8],
+  ["monitoring", 10],
+  ["rollbacks", 11],
+  ["zero-downtime", 12],
+  ["scaling", 13],
+];
+
+describe.each(DEPLOYMENT_MODULES)("the Deployment %s module", (id, number) => {
+  it(`is step ${number}, in parts that cover all its blocks, with objectives`, () =>
+    checkModule("deployment", id, number));
 });
 
 // The HTML modules: [step id, its number].

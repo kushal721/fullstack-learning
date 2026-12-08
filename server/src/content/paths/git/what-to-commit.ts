@@ -152,7 +152,7 @@ export const whatToCommitModule = moduleLesson(
     "secrets",
     "Keeping secrets out",
     explain(
-      "Passwords, API keys and tokens belong in [[environment-config|environment variables]], read from an ignored `.env` file locally and from the host's settings in production. Commit a `.env.example` with fake values so people know which settings exist. GitHub scans pushes for known key formats and can block them, but don't rely on it.",
+      "Passwords, API keys and tokens belong in environment variables, read from an ignored `.env` file locally and from the host's settings in production. Commit a `.env.example` with fake values so people know which settings exist. GitHub scans pushes for known key formats and can block them, but don't rely on it.",
     ),
     keyPoints(
       "Secrets live in .env (ignored) or the host's settings.",

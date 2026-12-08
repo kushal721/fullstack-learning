@@ -3375,4 +3375,351 @@ export const levelCheckExercises: PredictExercise[] = [
     explanation:
       "Passing on a retry means the test is flaky. The retry got this run through, but the cause is still there, and flaky tests teach people to ignore red. Find the cause, or quarantine the test with an owner.",
   }),
+  // Deployment: Basic
+  question({
+    id: "deployment-basic-staging-db",
+    title: "Which database for staging?",
+    prompt:
+      "You set up a staging copy of the Notes App to try each release before real users get it. Which DATABASE_URL should staging use?",
+    choices: [
+      "Production's, for real data",
+      "Its own, with test notes",
+      "None: staging needs no database",
+    ],
+    correct: 1,
+    conceptIds: ["deploying-a-full-stack-app"],
+    hint: "What happens to real notes if a release on staging is broken?",
+    explanation:
+      "Staging should match production in code, build and settings, but never share its data. With its own database full of test notes, a broken release on staging can't edit or delete any real user's notes.",
+  }),
+  question({
+    id: "deployment-basic-smoke-test",
+    title: "Health is green, notes fail",
+    prompt:
+      'A deploy just finished. GET /api/health answers { status: "ok" }, but creating a note returns 500. What should you conclude?',
+    choices: [
+      "The release works",
+      "The release is broken",
+      "Only the cache is stale",
+    ],
+    correct: 1,
+    conceptIds: ["deploying-a-full-stack-app"],
+    hint: "What does a health check prove, and what does a smoke test add?",
+    explanation:
+      "A health check only shows the API process is running. A smoke test also tries what users do, like logging in and creating a note. That failing means the release is broken, perhaps a missing table or setting.",
+  }),
+  question({
+    id: "deployment-basic-cache-index",
+    title: "Users stuck on the old app",
+    prompt:
+      "After a deploy, some users keep seeing the old Notes App until they clear their cache. The server sends every file with Cache-Control: max-age=31536000. Which file is the problem?",
+    choices: [
+      "index.html",
+      "assets/index-3f9a1c.js",
+      "assets/index-a81c2e.css",
+    ],
+    correct: 0,
+    conceptIds: ["production-build"],
+    hint: "Which built file keeps the same name in every build?",
+    explanation:
+      "Hashed files get a new name whenever their contents change, so caching them for a year is safe. index.html keeps its name, so a cached copy keeps pointing at the old hashed files. Send it with no-cache.",
+  }),
+  question({
+    id: "deployment-basic-source-map",
+    title: "An unreadable error",
+    prompt:
+      "An error from the live Notes App says: p is not a function at index-3f9a1c.js:1:20311. What would make it point at your own file and line?",
+    choices: [
+      "Turning off minification",
+      "A source map for the build",
+      "Running npm run dev live",
+    ],
+    correct: 1,
+    conceptIds: ["production-build"],
+    hint: "Which file links built code back to the original source?",
+    explanation:
+      "A source map links each spot in the minified build back to the original file and line, so DevTools or an error tracker can show NoteCard.jsx:12. You keep the small, fast build and still get readable errors.",
+  }),
+  question({
+    id: "deployment-basic-vite-rebuild",
+    title: "A setting that won't change",
+    prompt:
+      "You change VITE_API_URL in the host's settings and restart the app. The site still calls the old API address. Why?",
+    choices: [
+      "The host didn't save the value",
+      "It was baked in at build time",
+      "Browsers ignore VITE_ values",
+    ],
+    correct: 1,
+    conceptIds: ["environment-config"],
+    hint: "When does Vite read VITE_ variables?",
+    explanation:
+      "Vite copies every VITE_ variable into the built JavaScript when vite build runs. Restarting serves the same files, so the old address stays until you build again with the new value. Server settings in process.env, by contrast, change on a restart.",
+  }),
+  question({
+    id: "deployment-basic-missing-secret",
+    title: "A forgotten setting",
+    prompt:
+      "You deploy the Notes API and forget to set JWT_SECRET on the host. server.js checks DATABASE_URL and JWT_SECRET at startup. What happens?",
+    choices: [
+      "It starts, then fails on login",
+      "It exits and logs the name",
+      "It reads .env.example instead",
+    ],
+    correct: 1,
+    conceptIds: ["environment-config"],
+    hint: "What does server.js do before it opens a port?",
+    explanation:
+      "server.js checks the required settings first and calls process.exit(1) with “Missing environment variables: JWT_SECRET”, so the deploy fails at once with a clear message in the logs. .env.example is documentation only; the app never reads it.",
+  }),
+  question({
+    id: "deployment-basic-paas-for-api",
+    title: "Where should the API run?",
+    prompt:
+      "You want the Notes API (Express with one pg pool) online without managing a server yourself. Which kind of host fits best?",
+    choices: ["A static host", "A PaaS web service", "Serverless functions"],
+    correct: 1,
+    conceptIds: ["hosting"],
+    hint: "The API is a process that should stay up.",
+    explanation:
+      "A static host only serves files and can't run Node. Serverless functions start per request and can't keep the pool open. A PaaS runs the Express process, restarts it if it crashes and adds HTTPS, with no server for you to patch.",
+  }),
+  question({
+    id: "deployment-basic-cname",
+    title: "Pointing your domain",
+    prompt:
+      "You added notes.example.com in your PaaS's settings. The app's own URL is notes-api.onrender.com. Which DNS record do you create?",
+    choices: [
+      "A CNAME to the host's name",
+      "An A record to a copied IP",
+      "No record: the host does it",
+    ],
+    correct: 0,
+    conceptIds: ["domain-dns"],
+    hint: "Which record makes one name an alias of another?",
+    explanation:
+      "A CNAME makes notes.example.com an alias of the host's name, so it keeps working when the host moves your app to a new IP. Once the record is in place, the host checks it and issues the HTTPS certificate itself.",
+  }),
+  // Deployment: Intermediate
+  question({
+    id: "deployment-intermediate-localhost-in-container",
+    title: "The API can't find the database",
+    prompt:
+      "In compose.yaml the API's DATABASE_URL is postgres://postgres:dev@localhost/notes, and its first query fails with ECONNREFUSED. What's the fix?",
+    choices: [
+      "Use the service name: @db",
+      "Publish port 5432 on db",
+      "Add a volume to the API",
+    ],
+    correct: 0,
+    conceptIds: ["docker-compose"],
+    hint: "Inside a container, who is localhost?",
+    explanation:
+      "Inside a container, localhost is that container itself, and there's no database in the API's. Compose puts every service on one network where they reach each other by service name, so the URL needs @db instead.",
+  }),
+  question({
+    id: "deployment-intermediate-port-mapping",
+    title: "Which port to open",
+    prompt:
+      "You start the API with docker run -p 8080:3000 notes-api. Where does your browser reach the health check?",
+    choices: [
+      "localhost:3000/api/health",
+      "localhost:8080/api/health",
+      "Nowhere without EXPOSE",
+    ],
+    correct: 1,
+    conceptIds: ["docker-image-container"],
+    hint: "Which side of the colon is your machine?",
+    explanation:
+      "In -p HOST:CONTAINER the left number is the port on your machine and the right one is where the app listens inside the container. So localhost:8080 reaches port 3000 inside. EXPOSE only documents a port.",
+  }),
+  question({
+    id: "deployment-intermediate-layer-cache",
+    title: "A one-line code change",
+    prompt:
+      "The Dockerfile copies the package files, runs npm ci, then copies src. You edit src/app.js and build again. What runs again?",
+    choices: [
+      "Every step from FROM",
+      "COPY src and the steps after",
+      "Only RUN npm ci",
+    ],
+    correct: 1,
+    conceptIds: ["dockerfile"],
+    hint: "Docker reuses a layer until a step's input changes.",
+    explanation:
+      "Docker reuses each layer until it reaches the first step whose input changed. The package files didn't change, so the npm ci layer is reused; only COPY src and the steps after it run again.",
+  }),
+  question({
+    id: "deployment-intermediate-commit-tag",
+    title: "Which tag to deploy",
+    prompt:
+      "CI pushes the API image under two tags. Which one should production run, so you know what's live and can go back?",
+    choices: ["notes-api:latest", "notes-api:sha-3f9a1c2", "notes-api:dev"],
+    correct: 1,
+    conceptIds: ["docker-image-container"],
+    hint: "Which tag never moves?",
+    explanation:
+      "A tag made from the commit names exactly one build and never moves, so you know what production runs and which image came before it. latest moves with every push and names no particular build.",
+  }),
+  question({
+    id: "deployment-intermediate-build-once",
+    title: "Staging passed, production broke",
+    prompt:
+      "The pipeline builds the image once for staging, then builds it again for production. Staging works; production breaks. What should change?",
+    choices: [
+      "Build once, deploy that image",
+      "Skip staging",
+      "Add more unit tests",
+    ],
+    correct: 0,
+    conceptIds: ["ci-cd"],
+    hint: "Did production run what staging tested?",
+    explanation:
+      "A second build can pick up a different base image or package version, so production ran something staging never tested. Build one artifact per commit, tag it with the commit, and promote that same image.",
+  }),
+  question({
+    id: "deployment-intermediate-deploy-hook",
+    title: "Where the deploy hook goes",
+    prompt:
+      "Your host gives you a deploy hook URL for the Notes API. Where should the workflow get it from?",
+    choices: [
+      "Written in the workflow file",
+      "The repository's secrets",
+      "The API's .env.example",
+    ],
+    correct: 1,
+    conceptIds: ["ci-cd"],
+    hint: "Who can deploy if they know the URL?",
+    explanation:
+      "Anyone who has a deploy hook URL can trigger deploys. Kept in the repository's secrets, it's hidden in logs and out of git; written in a committed file, it's readable by everyone and stays in history.",
+  }),
+  // Deployment: Advanced
+  question({
+    id: "deployment-advanced-outside-check",
+    title: "Healthy inside, down outside",
+    prompt:
+      "The container's Docker HEALTHCHECK is green, but users can't reach notes.example.com because a DNS record is wrong. What would have caught it?",
+    choices: [
+      "A shorter HEALTHCHECK interval",
+      "An uptime check on the public URL",
+      "More log lines in the API",
+    ],
+    correct: 1,
+    conceptIds: ["deploying-a-full-stack-app"],
+    hint: "Which check goes the same way a user does?",
+    explanation:
+      "The HEALTHCHECK runs inside the container, so it never touches DNS, HTTPS or the host's routing. An uptime check outside the host requests the public URL every minute, fails like a user would, and alerts you.",
+  }),
+  question({
+    id: "deployment-advanced-error-release",
+    title: "Which deploy broke it?",
+    prompt:
+      "A new TypeError shows up on every save. What lets the error tracker tell you which deploy brought it in?",
+    choices: [
+      "Uploading the source maps",
+      "Setting release to the commit",
+      "Grouping repeated errors",
+    ],
+    correct: 1,
+    conceptIds: ["ci-cd"],
+    hint: "Each error needs to know what was running when it happened.",
+    explanation:
+      "With release set to the commit, for example from APP_VERSION, every error is tagged with the version that was live. The tracker then shows the first release that had it: the one to roll back. Source maps only make the stack readable.",
+  }),
+  question({
+    id: "deployment-advanced-rollback-tag",
+    title: "Going back fast",
+    prompt:
+      "sha-3f9a1c2 is live and breaks saving. The release before it was sha-7c8d9e0, and the data hasn't changed. What's the quickest safe fix?",
+    choices: [
+      "Deploy sha-7c8d9e0 again",
+      "Rebuild main and deploy it",
+      "Restore last night's backup",
+    ],
+    correct: 0,
+    conceptIds: ["docker-image-container"],
+    hint: "Which image already exists and is known to work?",
+    explanation:
+      "The image for sha-7c8d9e0 is still in the registry, already built and tested, so deploying it takes a minute. Rebuilding main ships the bug again, and a backup would lose today's notes. Revert the bad commit on main afterwards.",
+  }),
+  question({
+    id: "deployment-advanced-feature-flag",
+    title: "Off without a deploy",
+    prompt:
+      "Note sharing shipped switched off behind a feature flag. You turn it on and errors start. What's the fastest way to stop them?",
+    choices: [
+      "Roll back the release",
+      "Turn the flag off again",
+      "Roll forward with a fix",
+    ],
+    correct: 1,
+    conceptIds: ["environment-config"],
+    hint: "What does a flag let you change without shipping code?",
+    explanation:
+      "The code for sharing is deployed either way; the flag decides whether it runs. Switching the flag off stops the errors without any rollback or new release, and you can fix the feature calmly before turning it on again.",
+  }),
+  question({
+    id: "deployment-advanced-readiness",
+    title: "Errors at every deploy",
+    prompt:
+      "On every deploy, the first requests to the new copy fail because the database isn't connected yet. What fixes this?",
+    choices: [
+      "Deploy less often",
+      "A readiness check the host waits for",
+      "Restart the old copy first",
+    ],
+    correct: 1,
+    conceptIds: ["deploying-a-full-stack-app"],
+    hint: "How does the host know a new copy can really serve?",
+    explanation:
+      "A readiness check answers 200 only once startup is finished, such as after the database answers. The host sends traffic to the new copy only after it passes, so users never reach a copy that is still starting.",
+  }),
+  question({
+    id: "deployment-advanced-expand-contract",
+    title: "Renaming a column",
+    prompt:
+      "You want to rename notes.content to body while using rolling deploys. What's the safe first step?",
+    choices: [
+      "RENAME COLUMN content TO body",
+      "Add a body column next to it",
+      "Drop content, then add body",
+    ],
+    correct: 1,
+    conceptIds: ["deploying-a-full-stack-app"],
+    hint: "Old and new code run against one database for a while.",
+    explanation:
+      "During a rolling deploy, and after a rollback, old code still reads content. Expand first by adding body, switch the code over in its own release, and drop content only once no running release uses it.",
+  }),
+  question({
+    id: "deployment-advanced-stateless",
+    title: "Logged out at random",
+    prompt:
+      "The API kept logged-in users in a Map in memory. After scaling to 3 copies, users get logged out at random. Why?",
+    choices: [
+      "The Map is too small",
+      "Each copy has its own Map",
+      "Scaling clears cookies",
+    ],
+    correct: 1,
+    conceptIds: ["hosting"],
+    hint: "Which copy answers the next request?",
+    explanation:
+      "The load balancer spreads requests over all copies, and each copy has its own memory. A user who logged in on one copy is unknown to the others. Keep shared state outside the copies, such as a signed token or the database.",
+  }),
+  question({
+    id: "deployment-advanced-pool-limit",
+    title: "Errors at the busiest hour",
+    prompt:
+      "Autoscaling goes up to 6 copies, each with a pg pool of 10 connections. The database allows 25. What happens at peak?",
+    choices: [
+      "Nothing: pools share",
+      "Connections run out and fail",
+      "The host lowers the pools",
+    ],
+    correct: 1,
+    conceptIds: ["hosting"],
+    hint: "Multiply copies by connections per copy.",
+    explanation:
+      "Six copies can open 60 connections, far over the database's 25, so requests fail just when traffic is highest. Set each pool's max so max copies times pool max stays under the limit, e.g. 6 × 4 = 24.",
+  }),
 ];

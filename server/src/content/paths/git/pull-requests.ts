@@ -133,7 +133,7 @@ export const pullRequestsModule = moduleLesson(
     "checks-and-review",
     "Checks and review",
     explain(
-      "When you open a pull request, [[ci-cd|CI]] runs on your branch: tests, linting, a build. A red ✗ means something failed; fix it with another commit and push, and the checks run again. Reviewers read the diff, leave comments on lines, and either **approve** or **request changes**. Many teams require both green checks and an approval before merging.",
+      "When you open a pull request, CI runs on your branch: tests, linting, a build. A red ✗ means something failed; fix it with another commit and push, and the checks run again. Reviewers read the diff, leave comments on lines, and either **approve** or **request changes**. Many teams require both green checks and an approval before merging.",
     ),
     keyPoints(
       "Every push to the branch updates the pull request.",

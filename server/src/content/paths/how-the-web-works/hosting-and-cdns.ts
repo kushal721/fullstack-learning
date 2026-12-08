@@ -75,7 +75,7 @@ export const hostingAndCdnsModule = moduleLesson(
     "static-and-servers",
     "Static files and servers",
     explain(
-      "A React app becomes plain files when you [[production-build|build]] it: HTML, one JavaScript file, one CSS file, named after their content. Any static host can serve those. The API is different: it's a program that must run, talk to a database and answer each request. So the Notes App goes online as two parts, plus its database.",
+      "A React app becomes plain files when you build it: HTML, one JavaScript file, one CSS file, named after their content. Any static host can serve those. The API is different: it's a program that must run, talk to a database and answer each request. So the Notes App goes online as two parts, plus its database.",
     ),
     code(
       "bash",
@@ -103,7 +103,7 @@ export const hostingAndCdnsModule = moduleLesson(
     "code-to-online",
     "From code to online",
     explain(
-      "Putting an app online is called **deploying**. The host needs your code, a way to start it and its settings; then your domain's [[dns]] has to point at it, and [[https-basics|HTTPS]] has to be set up. Most hosts deploy automatically every time you push to your main branch ([[ci-cd|CI/CD]]).",
+      "Putting an app online is called **deploying**. The host needs your code, a way to start it and its settings; then your domain's [[dns]] has to point at it, and [[https-basics|HTTPS]] has to be set up. Most hosts deploy automatically every time you push to your main branch (CI/CD).",
     ),
     keyPoints(
       "Build: turn source into what runs (files or a Docker image).",
@@ -117,7 +117,7 @@ export const hostingAndCdnsModule = moduleLesson(
     "configuration",
     "Settings live outside the code",
     explain(
-      "The same code runs on your laptop and on the host, with different settings: another database, another port, real secrets. So settings live in [[environment-config|environment variables]], set on the host's dashboard, never in the code. The Notes App's API needs four:",
+      "The same code runs on your laptop and on the host, with different settings: another database, another port, real secrets. So settings live in environment variables, set on the host's dashboard, never in the code. The Notes App's API needs four:",
     ),
     anatomy(
       "The Notes API's settings",
