@@ -3064,4 +3064,315 @@ export const levelCheckExercises: PredictExercise[] = [
     explanation:
       "Logs leak more easily than databases and are kept for months. Passwords, tokens and cookies must be redacted before anything is written; the action, the email tried and the request id are enough to spot attacks.",
   }),
+  // Testing: Basic
+  question({
+    id: "testing-basic-regression",
+    title: "A bug comes back",
+    prompt:
+      "You fixed a bug where 100-character titles were refused, and added a test for it. A month later a tidy-up brings the bug back. When is it caught?",
+    choices: [
+      "When a user reports it",
+      "When the suite runs: that test fails",
+      "Never: the bug was fixed",
+    ],
+    correct: 1,
+    conceptIds: ["why-test"],
+    hint: "What does the test you added check?",
+    explanation:
+      "A bug that returns after a later change is a regression. The test written with the fix checks exactly that behaviour, so it turns red the next time npm test runs, before the change ships.",
+  }),
+  question({
+    id: "testing-basic-pyramid",
+    title: "Which size of test?",
+    prompt:
+      "You want to check that validateNote refuses a 101-character title. Following the testing pyramid, which test do you write?",
+    choices: [
+      "A browser test that types it",
+      "A unit test calling validateNote",
+      "An API test with a database",
+    ],
+    correct: 1,
+    conceptIds: ["why-test", "unit-test"],
+    hint: "Put each check as low in the pyramid as it can go.",
+    explanation:
+      "The rule lives in one pure function, so a unit test that calls it directly runs in milliseconds and points straight at the broken line. Browser and API tests would catch it too, but slowly and without saying where.",
+  }),
+  question({
+    id: "testing-basic-no-expect",
+    title: "A test that can't fail",
+    prompt:
+      'This test is in the suite: it("validates the title", () => { validateNote({ title: "" }); }). validateNote is broken and returns undefined for everything. What does the test report?',
+    choices: ["It passes", "It fails", "It is skipped"],
+    correct: 0,
+    conceptIds: ["unit-test"],
+    hint: "What makes a test fail?",
+    explanation:
+      "A test only fails when something inside it throws, usually a failed expect. This one calls validateNote but never checks the result, so it passes whatever the function returns. Add an expect with the value you want.",
+  }),
+  question({
+    id: "testing-basic-first-expect",
+    title: "Three expects in one case",
+    prompt:
+      "One it(…) has three expects in a row, and the first one fails. What happens to the other two?",
+    choices: ["They still run", "They don't run", "The whole suite stops"],
+    correct: 1,
+    conceptIds: ["unit-test"],
+    hint: "What does a failed expect do?",
+    explanation:
+      "A failed expect throws, which ends that test function at once. The runner catches it, marks the case failed and moves on to the next case, so keep one behaviour per case to see every failure.",
+  }),
+  question({
+    id: "testing-basic-tobe-object",
+    title: "toBe or toEqual?",
+    prompt:
+      'A test runs `expect(getNote(7)).toBe({ id: 7, title: "Shopping" })`. `getNote` returns a new object with exactly those fields. What happens?',
+    choices: [
+      "It passes: same fields",
+      "It fails: two different objects",
+      "It throws a syntax error",
+    ],
+    correct: 1,
+    conceptIds: ["unit-test"],
+    hint: "What question does toBe ask about two objects?",
+    explanation:
+      "`toBe` compares with `Object.is`: is it the very same object? A new object is never the same one, even with identical fields. `toEqual` compares contents field by field, so it's the matcher to use for objects and arrays.",
+  }),
+  question({
+    id: "testing-basic-rejects-await",
+    title: "A test that can't fail",
+    prompt:
+      'A test does `expect(loadNote(api, 99)).rejects.toThrow("Not found")` with no `await`. `loadNote` actually resolves with a note. What does the test report?',
+    choices: [
+      "It fails, as it should",
+      "It passes anyway",
+      "Vitest refuses to run it",
+    ],
+    correct: 1,
+    conceptIds: ["unit-test"],
+    hint: "When does the test function finish, compared with the promise?",
+    explanation:
+      "Without `await`, the test function returns before the promise settles, so the failed check happens too late to count and the test passes. `await expect(promise).rejects.toThrow()` makes the test wait for the check.",
+  }),
+  question({
+    id: "testing-basic-boundary",
+    title: "Catching an off-by-one",
+    prompt:
+      "A title may be at most 100 characters. The code checks `title.length < 100`. Which test catches the bug?",
+    choices: [
+      "A 50-character title",
+      "A 500-character title",
+      "A 100-character title",
+    ],
+    correct: 2,
+    conceptIds: ["unit-test"],
+    hint: "Which length should be allowed but is refused by < 100?",
+    explanation:
+      "100 is the last allowed length, and `100 < 100` is false, so the buggy code refuses it. Titles far from the limit give the same answer with `<` or `<=`, so only a test at the boundary (100, and 101) notices.",
+  }),
+  question({
+    id: "testing-basic-bug-first",
+    title: "Fixing a reported bug",
+    prompt:
+      "A user reports that a title of only spaces gets saved. Following red, green, refactor, what do you do first?",
+    choices: [
+      "Fix validateNote right away",
+      "Write a test that fails on it",
+      "Delete the blank notes",
+    ],
+    correct: 1,
+    conceptIds: ["unit-test", "why-test"],
+    hint: "How do you prove you've reproduced the bug, and keep it fixed?",
+    explanation:
+      "A failing test first proves you've reproduced the bug. Then fix the code until it passes. The test stays in the suite, so the same bug can't quietly return later without turning it red.",
+  }),
+  // Testing: Intermediate
+  question({
+    id: "testing-intermediate-reset-each-test",
+    title: "Passes alone, fails after",
+    prompt:
+      "An API test expects Ben's note list to be []. It passes on its own but fails when it runs after a test that creates notes. What's missing?",
+    choices: [
+      "A longer timeout",
+      "Emptying the tables in beforeEach",
+      "A second test database",
+    ],
+    correct: 1,
+    conceptIds: ["integration-test"],
+    hint: "What is still in the database when the second test starts?",
+    explanation:
+      "Rows left by earlier tests are still in the test database. TRUNCATE in beforeEach, followed by the same fixture rows, makes every test start from identical data whatever ran before it.",
+  }),
+  question({
+    id: "testing-intermediate-pool-end",
+    title: "The run never ends",
+    prompt:
+      "All your API tests pass, but the test run never exits. What's the likely cause?",
+    choices: [
+      "beforeEach is missing",
+      "The database pool is never closed",
+      "supertest opened a port",
+    ],
+    correct: 1,
+    conceptIds: ["integration-test"],
+    hint: "What keeps Node running after the last test?",
+    explanation:
+      "Open database connections keep Node alive, so the runner waits forever. afterAll(() => pool.end()) closes them. supertest sends requests to the app in memory and opens no port you have to close.",
+  }),
+  question({
+    id: "testing-intermediate-stub-or-spy",
+    title: "Checking the call",
+    prompt:
+      "A test needs to check that NoteForm called onSaved with the saved note. Which kind of test double does that?",
+    choices: ["A stub", "A spy", "A test database"],
+    correct: 1,
+    conceptIds: ["unit-test"],
+    hint: "Which double remembers how it was called?",
+    explanation:
+      "A spy records every call and its arguments, so the test can ask expect(onSaved).toHaveBeenCalledWith(saved). A stub only returns a fixed answer, such as createNote resolving with a note.",
+  }),
+  question({
+    id: "testing-intermediate-fake-timers",
+    title: "A one-second autosave",
+    prompt:
+      "Autosave runs 1 second after the last key press. How should a test check it?",
+    choices: [
+      "Wait 1100 ms for real",
+      "Fake timers, then advance 1000 ms",
+      "Mock the autosave function",
+    ],
+    correct: 1,
+    conceptIds: ["unit-test"],
+    hint: "Which way is both instant and exact?",
+    explanation:
+      "vi.useFakeTimers() stops the clock and vi.advanceTimersByTime(1000) runs the due timeout instantly. Real waiting is slow and can still be too short on a busy machine; mocking autosave tests nothing.",
+  }),
+  question({
+    id: "testing-intermediate-no-sleep",
+    title: "Waiting for the note",
+    prompt:
+      "After clicking Save, a browser test checks for the new note straight away and sometimes fails. What's the best fix?",
+    choices: [
+      "waitForTimeout(3000) first",
+      "await expect(note).toBeVisible()",
+      "Run it with a visible window",
+    ],
+    correct: 1,
+    conceptIds: ["e2e-test"],
+    hint: "Which one waits exactly as long as needed?",
+    explanation:
+      "A web-first expect retries until the note appears or the timeout runs out, so it waits as long as the API takes and no longer. A fixed sleep wastes time and still fails when the server is slower than guessed.",
+  }),
+  question({
+    id: "testing-intermediate-locator",
+    title: "A sturdy locator",
+    prompt:
+      "Which locator for the Save button keeps working after a redesign changes its classes?",
+    choices: [
+      'locator(".button-primary")',
+      'getByRole("button", { name: "Save" })',
+      'locator("form > div > button")',
+    ],
+    correct: 1,
+    conceptIds: ["e2e-test"],
+    hint: "Find it the way a user would.",
+    explanation:
+      "Role and accessible name are what the user sees, so they only change when the behaviour changes. CSS classes and the DOM structure change with every restyle, breaking tests while the app still works.",
+  }),
+  // Testing: Advanced
+  question({
+    id: "testing-advanced-coverage-no-expect",
+    title: "100% and still wrong",
+    prompt:
+      "A test calls validateNote with every kind of bad note but has no expect. The coverage report shows 100%. What does that prove?",
+    choices: [
+      "The messages are correct",
+      "Every line ran, nothing more",
+      "validateNote has no bugs",
+    ],
+    correct: 1,
+    conceptIds: ["unit-test"],
+    hint: "Does coverage record what ran, or what was checked?",
+    explanation:
+      "Coverage counts the code that ran while the tests ran. Without an expect, the test passes whatever validateNote returns, so 100% here checks nothing. Every test needs an assertion about the result.",
+  }),
+  question({
+    id: "testing-advanced-branch-coverage",
+    title: "Lines 100%, branches not",
+    prompt:
+      'Every test sends a title, so `if (!title) return "Title is required";` runs each time. Lines show 100%. What does branch coverage show?',
+    choices: [
+      "100%: the line ran",
+      "The empty-title side never ran",
+      "Nothing: it has no branches",
+    ],
+    correct: 1,
+    conceptIds: ["unit-test"],
+    hint: "An if has two sides.",
+    explanation:
+      "The line ran, so line coverage counts it, but the return was never taken. Branch coverage counts each side of every if separately, so it shows the missing test: an empty title.",
+  }),
+  question({
+    id: "testing-advanced-required-check",
+    title: "Red but mergeable",
+    prompt:
+      "A pull request's test job is red in CI, yet the merge button still works. What would stop that?",
+    choices: [
+      "A build matrix",
+      "Make the job a required check",
+      "Split the tests into shards",
+    ],
+    correct: 1,
+    conceptIds: ["why-test"],
+    hint: "Where do you tell GitHub which checks must pass?",
+    explanation:
+      "Without a branch rule, a red check is only a warning. Making the test job a required check on main blocks the merge until it passes, and a required job that hasn't reported counts as not passed.",
+  }),
+  question({
+    id: "testing-advanced-sharding",
+    title: "A slow browser suite",
+    prompt:
+      "The browser tests take 12 minutes on one CI machine. What does `--shard=${{ matrix.shard }}/4` with `shard: [1, 2, 3, 4]` do?",
+    choices: [
+      "Runs every test 4 times",
+      "Each of 4 jobs runs a quarter",
+      "Retries failures 4 times",
+    ],
+    correct: 1,
+    conceptIds: ["e2e-test"],
+    hint: "The matrix starts one job per value.",
+    explanation:
+      "The matrix starts 4 copies of the job, and each runs only its own slice of the tests at the same time. The suite takes about 3 minutes plus each job's setup, and all 4 must pass.",
+  }),
+  question({
+    id: "testing-advanced-flaky-order",
+    title: "Passes alone",
+    prompt:
+      "A test passes when you run its file alone, but fails now and then when the whole suite runs. What's the most likely cause?",
+    choices: [
+      "A bug in the code it tests",
+      "State shared with other tests",
+      "The runner is broken",
+    ],
+    correct: 1,
+    conceptIds: ["integration-test"],
+    hint: "What changes between running alone and running with the others?",
+    explanation:
+      "Alone it passes, so the code and the test can work. With the others, something another test leaves behind or runs first changes the result. Reset that state in beforeEach so each test is isolated.",
+  }),
+  question({
+    id: "testing-advanced-retry",
+    title: "Green on retry",
+    prompt:
+      "In CI a test fails, then passes on its first retry, and the run is green. What should you do next?",
+    choices: [
+      "Nothing: it passed",
+      "Find why it failed at first",
+      "Raise retries to 5",
+    ],
+    correct: 1,
+    conceptIds: ["why-test"],
+    hint: "Same code, two different results.",
+    explanation:
+      "Passing on a retry means the test is flaky. The retry got this run through, but the cause is still there, and flaky tests teach people to ignore red. Find the cause, or quarantine the test with an owner.",
+  }),
 ];
