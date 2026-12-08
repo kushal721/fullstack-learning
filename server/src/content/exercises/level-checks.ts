@@ -3505,7 +3505,7 @@ export const levelCheckExercises: PredictExercise[] = [
     id: "deployment-intermediate-localhost-in-container",
     title: "The API can't find the database",
     prompt:
-      "In compose.yaml the API's DATABASE_URL is postgres://postgres:dev@localhost/notes, and its first query fails with ECONNREFUSED. What's the fix?",
+      "In compose.yaml the API's DATABASE_URL points at localhost (the host part of the URL), and its first query fails with ECONNREFUSED. What's the fix?",
     choices: [
       "Use the service name: @db",
       "Publish port 5432 on db",
