@@ -3722,4 +3722,319 @@ export const levelCheckExercises: PredictExercise[] = [
     explanation:
       "Six copies can open 60 connections, far over the database's 25, so requests fail just when traffic is highest. Set each pool's max so max copies times pool max stays under the limit, e.g. 6 × 4 = 24.",
   }),
+  // How Everything Connects: Basic
+  question({
+    id: "connects-basic-error-layer",
+    title: "Where does it belong?",
+    prompt:
+      "In the Notes App, a 400 or 401 response has to become a thrown Error carrying the server's message, so the screen can show it. Which layer does that?",
+    choices: [
+      "The screen: each component",
+      "The API code: request.js",
+      "The server: the controller",
+    ],
+    correct: 1,
+    conceptIds: ["js-fetch", "js-error-handling"],
+    hint: "Which layer is the only one that calls fetch?",
+    explanation:
+      "fetch doesn't throw on a 400 or 401, so someone has to check response.ok. request.js does it once for every call, and components just catch the Error and show err.message.",
+  }),
+  question({
+    id: "connects-basic-source-of-truth",
+    title: "Two copies disagree",
+    prompt:
+      "Your notes list on screen shows 3 notes, but the notes table holds 4 rows with your user_id. Which one is right?",
+    choices: [
+      "The list in React state",
+      "The notes table",
+      "Whichever changed last",
+    ],
+    correct: 1,
+    conceptIds: ["database", "react-state"],
+    hint: "Which copy is still there after a refresh?",
+    explanation:
+      "The notes table is the source of truth. React's notes state is only a copy for the screen, made from the API's answer. A refresh loads the list again from the table and shows all 4.",
+  }),
+  question({
+    id: "connects-basic-expired-save",
+    title: "Saving with an old login",
+    prompt:
+      "Your login cookie has expired. You type a note titled Milk and click Save. What happens?",
+    choices: [
+      "It is saved with no owner",
+      "The form shows Please log in",
+      "It shows, then goes on refresh",
+    ],
+    correct: 1,
+    conceptIds: ["jwt", "express-middleware", "http-status-codes"],
+    hint: "What runs before the notes controller on every notes route?",
+    explanation:
+      "requireAuth runs before the controller, can't verify the expired token and answers 401 with Please log in. No SQL runs, request() throws that message and the form shows it, keeping your text.",
+  }),
+  question({
+    id: "connects-basic-after-201",
+    title: "After the 201",
+    prompt:
+      "POST /api/notes answers 201 with the saved note. How does that note get into the list on screen?",
+    choices: [
+      "useNotes loads every note again",
+      "addNote puts the returned note first",
+      "It was added before the request",
+    ],
+    correct: 1,
+    conceptIds: ["react-state", "http-post"],
+    hint: "What does handleSave do with the note createNote returns?",
+    explanation:
+      "The Notes App neither refetches nor updates optimistically. handleSave awaits createNote, then calls onSaved(note), which is addNote: it puts the server's note, with its real id, first in a new array.",
+  }),
+  question({
+    id: "connects-basic-empty-flash",
+    title: "A flash of nothing",
+    prompt:
+      'You have ten notes. On every load the dashboard shows "No notes yet" for a moment, then the list. What causes it?',
+    choices: [
+      "isLoading starts as false",
+      "The SELECT has no LIMIT",
+      "The cookie is sent too late",
+    ],
+    correct: 0,
+    conceptIds: ["react-state", "react-usestate"],
+    hint: "What is notes before the answer arrives?",
+    explanation:
+      "Before the response, notes is an empty array. If isLoading starts false, the first render looks like a finished load with no notes, so the empty state flashes. Start isLoading as true and show the empty state only when loading is over.",
+  }),
+  question({
+    id: "connects-basic-whose-notes",
+    title: "Whose notes?",
+    prompt:
+      "GET /api/notes has no user id in the URL or body. How does the server know whose notes to send?",
+    choices: [
+      "From the token in the cookie",
+      "It sends every note",
+      "React filters them later",
+    ],
+    correct: 0,
+    conceptIds: ["jwt", "sql-select"],
+    hint: "What does the browser add to every request?",
+    explanation:
+      "The browser sends the login cookie. requireAuth verifies the signed token and sets req.user, and the query uses WHERE user_id = $1 with that id, so only your rows ever leave the database.",
+  }),
+  question({
+    id: "connects-basic-refresh",
+    title: "After a refresh",
+    prompt:
+      "You are logged in and press refresh. React's state is gone. How does the Notes App find out who you are?",
+    choices: [
+      "It reads the token itself",
+      "It asks GET /api/auth/me",
+      "It asks you to log in again",
+    ],
+    correct: 1,
+    conceptIds: ["secure-cookies", "react-useeffect"],
+    hint: "Can page code read an httpOnly cookie?",
+    explanation:
+      "The cookie is httpOnly, so page code can't read it. App's effect calls getCurrentUser, which asks the server. The browser sends the cookie, requireAuth checks it, and the answer is the user or a 401.",
+  }),
+  question({
+    id: "connects-basic-login-answer",
+    title: "Two passengers",
+    prompt:
+      "A login succeeds. What does the JSON body of the response give the React code?",
+    choices: [
+      "The token, to store",
+      "The user's id and email",
+      "The password hash",
+    ],
+    correct: 1,
+    conceptIds: ["jwt", "secure-cookies"],
+    hint: "The token travels in a header, not the body.",
+    explanation:
+      "The token goes in the Set-Cookie header, which the browser stores where page code can't reach it. The JSON body only says who logged in, id and email, so React can show the dashboard and the navbar.",
+  }),
+  // How Everything Connects: Intermediate
+  question({
+    id: "connects-intermediate-look-first",
+    title: "The first look",
+    prompt:
+      "A saved note doesn't appear in the list. Which first look rules out about half of the app at once?",
+    choices: [
+      "The SQL in the controller",
+      "The request and response in DevTools",
+      "The JSX of the Dashboard",
+    ],
+    correct: 1,
+    conceptIds: ["http-request-response", "rest-endpoint"],
+    hint: "Which boundary sits in the middle of the layers?",
+    explanation:
+      "The Network panel shows what crossed between browser and server. A wrong request means the bug is in the browser; a right request with a wrong response means it's in the server or the database. One look halves the search.",
+  }),
+  question({
+    id: "connects-intermediate-who-wrote-it",
+    title: "Who said that?",
+    prompt:
+      "The form shows “Title is required” even though you typed a title. Which layer wrote that message?",
+    choices: [
+      "The browser's own form check",
+      "The server's validation, in a 400",
+      "The database, as a SQL error",
+    ],
+    correct: 1,
+    conceptIds: ["input-validation", "http-status-codes"],
+    hint: "request() throws the error text the server sent.",
+    explanation:
+      "validateNote on the server sends that text with a 400, and request() turns it into the error the form shows. So the server rejected the body: check the request in the Network panel, where the title field may be missing or misnamed.",
+  }),
+  question({
+    id: "connects-intermediate-stored-not-sent",
+    title: "Stored but not sent",
+    prompt:
+      "In psql your user has 21 notes, but GET /api/notes returns only 20. Where is the bug?",
+    choices: [
+      "In the INSERT that saves notes",
+      "In the server's SELECT or response",
+      "In React's state update",
+    ],
+    correct: 1,
+    conceptIds: ["sql-select", "controller"],
+    hint: "Which two places disagree?",
+    explanation:
+      "The rows are right, since the table is the source of truth, and the response is wrong. The bug is between them: the server code that reads the rows and sends them, such as a LIMIT or a filter in the SELECT.",
+  }),
+  question({
+    id: "connects-intermediate-500-details",
+    title: "Where are the details?",
+    prompt:
+      "Saving answers 500 and the body says only “Something went wrong”. Where do you find the real error?",
+    choices: [
+      "In the response headers",
+      "In the backend's terminal",
+      "In the request payload",
+    ],
+    correct: 1,
+    conceptIds: ["safe-error-messages", "express-middleware"],
+    hint: "The error handler logs one thing and sends another.",
+    explanation:
+      "The error middleware runs console.error(err), then sends a vague message so it leaks nothing to users. The error and its stack are printed in the terminal where the backend runs, so that is the next place to look.",
+  }),
+  question({
+    id: "connects-intermediate-red-first",
+    title: "Green too soon",
+    prompt:
+      "You wrote a regression test for a bug you haven't fixed yet, and it passes. What should you do?",
+    choices: [
+      "Commit it: green is good",
+      "Change it until it fails",
+      "Fix the code anyway",
+    ],
+    correct: 1,
+    conceptIds: ["why-test", "unit-test"],
+    hint: "What does a test prove if the bug can't make it fail?",
+    explanation:
+      "The bug is still in the code, so a passing test isn't checking what went wrong. Change its input or its check until it fails on the buggy code. Only then fix the code and watch the same test turn green.",
+  }),
+  question({
+    id: "connects-intermediate-lowest-test",
+    title: "The lowest test",
+    prompt:
+      "A LIMIT 20 in the notes SELECT hid the oldest note. What's the lowest kind of test that can catch it?",
+    choices: [
+      "A unit test of validateNote",
+      "An API test with a real database",
+      "A browser test of the dashboard",
+    ],
+    correct: 1,
+    conceptIds: ["integration-test", "sql-select"],
+    hint: "Where does the bug live, and what does it need to show up?",
+    explanation:
+      "The bug is in a SQL query, so it only shows when a real query runs against real rows. An API test with supertest and a test database does that, much faster than a browser test, and no unit test can see it.",
+  }),
+  // How Everything Connects: Advanced
+  question({
+    id: "connects-advanced-criteria",
+    title: "A testable criterion",
+    prompt:
+      "You're designing note pinning. Which is a good acceptance criterion?",
+    choices: [
+      "Pinning feels quick and easy",
+      "After a refresh, a pinned note is still first",
+      "Store pinned in a boolean column",
+    ],
+    correct: 1,
+    conceptIds: ["why-test", "e2e-test"],
+    hint: "Could you check it with a yes or no?",
+    explanation:
+      "An acceptance criterion says what the user sees and can be checked with a yes or no, so it can become a test. Feelings can't be tested as written, and the column type is a design choice, not a criterion.",
+  }),
+  question({
+    id: "connects-advanced-pin-owner",
+    title: "Whose note?",
+    prompt:
+      "The pin route runs UPDATE notes SET pinned = $1 WHERE id = $2. requireAuth guards it. What's wrong?",
+    choices: [
+      "Nothing: requireAuth is enough",
+      "Anyone logged in can pin any note",
+      "It is open to SQL injection",
+    ],
+    correct: 1,
+    conceptIds: ["authentication-vs-authorization", "sql-update-delete"],
+    hint: "requireAuth tells you who is asking. Does it say what they own?",
+    explanation:
+      "requireAuth proves who you are, not which notes are yours. Add AND user_id = $3 with the id from req.user, so another user's note matches no row and the controller answers 404.",
+  }),
+  question({
+    id: "connects-advanced-slice",
+    title: "A thin slice",
+    prompt:
+      "You have one day to start pinning. Which plan is a vertical slice?",
+    choices: [
+      "Design every table first",
+      "A plain Pin button working end to end",
+      "A styled button on a fake API",
+    ],
+    correct: 1,
+    conceptIds: ["deploying-a-full-stack-app"],
+    hint: "Which plan touches the table, the API and the screen?",
+    explanation:
+      "A vertical slice is thin but goes through every layer at once, so you learn early whether the column, the route, the API code and the screen fit together. The other plans finish one layer and leave the joins untested.",
+  }),
+  question({
+    id: "connects-advanced-deploy-order",
+    title: "Release order",
+    prompt:
+      "Pinning needs a new pinned column. In production, what should happen first?",
+    choices: ["Deploy the new code", "Run the migration", "Run the smoke test"],
+    correct: 1,
+    conceptIds: ["deploying-a-full-stack-app", "sql-table"],
+    hint: "Old code ignores an extra column. Can new code live without it?",
+    explanation:
+      "Run the migration first: the old code never mentions pinned, so it keeps working. If the code goes first, every list request fails with a missing column error until the migration runs.",
+  }),
+  question({
+    id: "connects-advanced-returning",
+    title: "The button won't change",
+    prompt:
+      "You click Pin. The PATCH returns 200, but the button still says Pin, and the JSON has no pinned field. Where's the bug?",
+    choices: ["The button's text", "The RETURNING column list", "The cookie"],
+    correct: 1,
+    conceptIds: ["sql-update-delete", "json"],
+    hint: "The update worked. What did the server send back?",
+    explanation:
+      "A 200 means the UPDATE ran and the row matched. But RETURNING left out pinned, so note.pinned is undefined on the screen. Add pinned to every RETURNING and SELECT list so each response keeps the contract.",
+  }),
+  question({
+    id: "connects-advanced-done",
+    title: "Done yet?",
+    prompt:
+      "Pinning works on your laptop and every test is green. What's still missing?",
+    choices: [
+      "Nothing: green means done",
+      "Review, the live migration and a smoke test",
+      "A router library",
+    ],
+    correct: 1,
+    conceptIds: ["pull-request", "ci-cd"],
+    hint: "Has anyone else read it? Has it reached real users?",
+    explanation:
+      "A definition of done goes past working locally: someone reviews the pull request, the migration runs on the production database, the code ships through CI, and a smoke test shows it works live.",
+  }),
 ];

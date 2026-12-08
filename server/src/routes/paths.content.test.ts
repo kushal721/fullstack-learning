@@ -27,6 +27,7 @@ const PLANNED: [
   ["security", 6, 11, 16],
   ["testing", 5, 9, 13],
   ["deployment", 5, 9, 14],
+  ["how-everything-connects", 5, 9, 12],
 ];
 
 describe.each(PLANNED)(
@@ -333,6 +334,26 @@ describe.each(DEPLOYMENT_MODULES)("the Deployment %s module", (id, number) => {
   it(`is step ${number}, in parts that cover all its blocks, with objectives`, () =>
     checkModule("deployment", id, number));
 });
+
+const CONNECTS_MODULES: [id: string, number: number][] = [
+  ["the-five-layers", 1],
+  ["saving-a-note", 2],
+  ["loading-the-notes", 3],
+  ["logging-in-end-to-end", 4],
+  ["finding-the-layer", 6],
+  ["tracing-a-request", 7],
+  ["fixing-and-proving", 8],
+  ["designing-a-feature", 10],
+  ["building-a-slice", 11],
+];
+
+describe.each(CONNECTS_MODULES)(
+  "the How Everything Connects %s module",
+  (id, number) => {
+    it(`is step ${number}, in parts that cover all its blocks, with objectives`, () =>
+      checkModule("how-everything-connects", id, number));
+  },
+);
 
 // The HTML modules: [step id, its number].
 const HTML_MODULES: [id: string, number: number][] = [

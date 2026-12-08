@@ -1,0 +1,148 @@
+import type { GlossaryEntry } from "@fsl/shared";
+import { termsOf } from "./term.js";
+
+const term = termsOf("how-everything-connects");
+
+// Glossary entries introduced by the "How Everything Connects" topic.
+export const howEverythingConnectsGlossary: GlossaryEntry[] = [
+  term(
+    "app-layers",
+    "The five layers",
+    "The Notes App split into the screen (React), the browser's API code, the network, the server (Express) and the database.",
+    "Each layer has one job and talks only to its neighbours: components call `notesApi.js`, which sends HTTP to Express, which runs SQL. Knowing the layers tells you where any piece of code belongs, and where to look when something breaks.",
+    { aliases: ["layers", "full stack", "stack"] },
+  ),
+  term(
+    "data-contract",
+    "Data contract",
+    "The agreed shape of data passed between two layers, such as the JSON a route accepts and returns.",
+    "`POST /api/notes` takes `{ title, content }` and returns the saved note with `id` and `created_at`. Both sides depend on it, so change it on purpose and on both sides at once.",
+    { aliases: ["api contract", "contract", "shape"] },
+  ),
+  term(
+    "source-of-truth",
+    "Source of truth",
+    "The one place a piece of data really lives; every other copy follows it.",
+    "For notes it's the `notes` table. React's `notes` state is a copy for the screen, refreshed from the API. If the copies disagree, the database wins.",
+    { aliases: ["single source of truth"] },
+  ),
+  term(
+    "request-lifecycle",
+    "Request lifecycle",
+    "Everything that happens to one request: sent by the browser, through middleware and the controller, to the database and back as a response.",
+    "In the Notes App: `fetch` → `express.json()` → `cookieParser()` → `requireAuth` → controller → `pool.query` → `res.status(201).json(…)`. Each step can stop it with an error response.",
+    { aliases: ["request flow", "lifecycle"] },
+  ),
+  term(
+    "round-trip",
+    "Round trip",
+    "One request going to the server and its response coming back, with the waiting in between.",
+    "Every round trip costs time (often 50–300 ms). The screen should show something while it waits, and avoid needing several in a row when one would do.",
+    { aliases: ["roundtrip", "rtt"] },
+  ),
+  term(
+    "optimistic-update",
+    "Optimistic update",
+    "Changing the screen straight away, before the server confirms, and undoing it if the request fails.",
+    "It feels instant but needs undo code. The Notes App doesn't do this: it waits for the saved note, then adds it to the list, so what you see is always what was saved.",
+    { aliases: ["optimistic ui"] },
+  ),
+  term(
+    "loading-state",
+    "Loading state",
+    "What the screen shows while it waits for data, such as “Loading…”, instead of nothing or a wrong empty list.",
+    "`useNotes` starts with `isLoading` true and sets it false when the request finishes, either way. Every screen that fetches needs three states: loading, error and loaded.",
+    { aliases: ["isloading", "spinner", "pending"] },
+  ),
+  term(
+    "empty-state",
+    "Empty state",
+    "What the screen shows when data loaded fine but there is none yet, such as “No notes yet”.",
+    "Different from loading and from an error: the request worked, the list is just empty. A good one says what to do next.",
+    { aliases: ["no results", "empty list"] },
+  ),
+  term(
+    "stale-data",
+    "Stale data",
+    "A copy on the screen that no longer matches the database, because something changed after it was loaded.",
+    "Another tab deleted a note, or a save failed but the screen changed anyway. Fixes: update state from the server's response, reload after changes, or refetch when the tab is focused.",
+    { aliases: ["out of date", "stale"] },
+  ),
+  term(
+    "current-user-check",
+    "Who-am-I check",
+    "Asking the server on page load who is logged in, because page code can't read an httpOnly cookie.",
+    "The Notes App calls `GET /api/auth/me` in `App.jsx`. A user means show the dashboard; a 401 means show the login page. Until it answers, it shows “Loading…”.",
+    { aliases: ["/api/auth/me", "me endpoint", "getcurrentuser"] },
+  ),
+  term(
+    "symptom-vs-cause",
+    "Symptom and cause",
+    "What you see go wrong (the symptom) is often in a different layer from what made it go wrong (the cause).",
+    "“The note disappears after refresh” shows on the screen, but the cause might be a failed INSERT, a wrong `user_id` or a filter in the query. Find the layer where the data first goes wrong.",
+    { aliases: ["symptom", "cause"] },
+  ),
+  term(
+    "bisecting-layers",
+    "Bisecting the layers",
+    "Finding a bug by checking the data at the boundary between two layers, then halving the search.",
+    "Look at the request in the Network panel first. Wrong request: the bug is in the browser. Right request, wrong response: it's in the server or database. Each check rules out half.",
+    { aliases: ["divide and conquer", "binary search debugging"] },
+  ),
+  term(
+    "network-panel",
+    "Network panel",
+    "The DevTools tab listing every request the page made, with its method, URL, status, headers, body and timing.",
+    "It sits on the boundary between browser and server, so it's the first place to look: was the request sent, with the right body and cookie, and what exactly came back?",
+    { aliases: ["network tab", "devtools network"] },
+  ),
+  term(
+    "minimal-reproduction",
+    "Minimal reproduction",
+    "The fewest steps that make a bug happen every time.",
+    "“Log in as ana, save a note titled with 100 characters, refresh.” With it you can test a fix, write a test and tell others. Without it, every fix is a guess.",
+    { aliases: ["repro", "reproduce", "steps to reproduce"] },
+  ),
+  term(
+    "root-cause",
+    "Root cause",
+    "The first thing that went wrong, which the other failures followed from.",
+    "Fixing a symptom (hiding an error message) leaves the bug in place. Keep asking “why?” until you reach the line or decision that, once changed, stops the whole chain.",
+    { aliases: ["five whys", "underlying cause"] },
+  ),
+  term(
+    "regression-test",
+    "Regression test",
+    "A test written for a bug you just fixed, so it can never quietly return.",
+    "Write it first, watch it fail, fix the code, watch it pass. Put it at the lowest layer that shows the bug: a unit test if the logic was wrong, an API test if the layers didn't fit together.",
+    { aliases: ["bug test"] },
+  ),
+  term(
+    "user-story",
+    "User story",
+    "A short description of a feature from the user's side: who wants what, and why.",
+    "“As a user, I want to pin a note so my important notes stay at the top.” It keeps the design about the user's need rather than the code you'd enjoy writing.",
+    { aliases: ["story", "as a user"] },
+  ),
+  term(
+    "acceptance-criteria",
+    "Acceptance criteria",
+    "The checks that decide when a feature is done, written before building it.",
+    "“A pinned note shows above unpinned ones. Pinning survives a refresh. Other users can't pin my notes.” Each one usually becomes a test.",
+    { aliases: ["acceptance tests", "done criteria"] },
+  ),
+  term(
+    "vertical-slice",
+    "Vertical slice",
+    "Building one small feature through every layer at once (table, API, UI) instead of one layer at a time.",
+    "A thin slice that works end to end proves the layers fit early. Pinning: add a column, accept `pinned` in the API, sort by it, add a button. Then improve it.",
+    { aliases: ["thin slice", "end-to-end slice"] },
+  ),
+  term(
+    "definition-of-done",
+    "Definition of done",
+    "The list every change must meet before it counts as finished, beyond “it works on my laptop”.",
+    "For the Notes App: works in every layer, validated on the server, tests at the right layers, migration checked, reviewed, CI green, deployed and smoke-tested.",
+    { aliases: ["done", "dod"] },
+  ),
+];

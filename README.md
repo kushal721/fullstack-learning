@@ -116,11 +116,8 @@ The site follows the system's light or dark setting and works from phone width u
 - **Topics in order.** 14 topics, each building on the last: How the Web
   Works → HTML → CSS → JavaScript → Git & GitHub → React → HTTP & APIs →
   Backend → Databases → Authentication → Security → Testing → Deployment →
-  How Everything Connects. Topics with a guided path so far: How the Web
-  Works, HTML, CSS, JavaScript, Git & GitHub, React, HTTP & APIs, Backend,
-  Databases, Authentication, Security, Testing and Deployment (215
-  steps); How Everything Connects still shows its classic topic page
-  until its path is written.
+  How Everything Connects. Every topic has a guided path (227 steps in
+  all).
 - **Three levels, one count.** Every topic starts at Basic. Numbering carries
   on between levels (for example Basic 1–18, Intermediate 19–30, Advanced
   31–40), and the learner can switch levels at any time.
