@@ -6,6 +6,7 @@ import { cssPath } from "./css/path.js";
 import { databasesPath } from "./databases/path.js";
 import { deploymentPath } from "./deployment/path.js";
 import { gitPath } from "./git/path.js";
+import { howEverythingConnectsPath } from "./how-everything-connects/path.js";
 import { htmlPath } from "./html/path.js";
 import { httpPath } from "./http/path.js";
 import { javascriptPath } from "./javascript/path.js";
@@ -30,4 +31,5 @@ export const topicPaths: TopicPath[] = [
   securityPath,
   testingPath,
   deploymentPath,
+  howEverythingConnectsPath,
 ];

@@ -6,6 +6,7 @@ import { databasesGlossary } from "./databases.js";
 import { deploymentGlossary } from "./deployment.js";
 import { gitGlossary } from "./git.js";
 import { howTheWebWorksGlossary } from "./how-the-web-works.js";
+import { howEverythingConnectsGlossary } from "./how-everything-connects.js";
 import { htmlGlossary } from "./html.js";
 import { httpGlossary } from "./http.js";
 import { javascriptGlossary } from "./javascript.js";
@@ -30,4 +31,5 @@ export const glossary: GlossaryEntry[] = [
   ...securityGlossary,
   ...testingGlossary,
   ...deploymentGlossary,
+  ...howEverythingConnectsGlossary,
 ];

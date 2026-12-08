@@ -8,7 +8,9 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
 import { exercises } from "../content/exercises/index.js";
 
-const app = createApp();
+// One request per exercise, all from one address: more than the API's
+// per-address limit allows, so that limit is raised here. Checks keep theirs.
+const app = createApp({ rateLimits: { api: 100_000, checks: 30 } });
 
 // Fields that hold an answer, or the explanation shown after checking.
 const SECRETS = [
